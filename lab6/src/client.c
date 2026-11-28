@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-
+#include <pthread.h>
 #include <errno.h>
 #include <getopt.h>
 #include <netdb.h>
@@ -13,6 +13,9 @@
 #include <sys/types.h>
 
 #include "multmodulo.h"
+
+// Заполнение файла серверов:  printf '127.0.0.1:20001\n127.0.0.1:20002\n' > servers.txt
+// Запуск: /client --k 10 --mod 97 --servers servers.txt
 
 struct Server {
   char ip[255];
@@ -128,7 +131,7 @@ int main(int argc, char **argv) {
         break;
       case 2:
         // TODO: your code here
-        strncpy(servers_file, optarg, sizeof(servers_file) - 1)
+        strncpy(servers_file, optarg, sizeof(servers_file) - 1);
         break;
       default:
         printf("Index %d is out of options\n", option_index);
@@ -179,19 +182,19 @@ int main(int argc, char **argv) {
     return 1;
   }
 
-  printf("Connecting to %d servers.. \n")
+  printf("Connecting to %d servers.. \n", servers_num);
 
   pthread_t threads[servers_num];
   struct ClientThreadArgs thread_args[servers_num];
 
-  uint64_t chunk_size = k / servers_num
+  uint64_t chunk_size = k / servers_num;
 
   // TODO: work continiously, rewrite to make parallel - вынесено в функцию, которую будет исполнять поток
   for (int i = 0; i < servers_num; i++){
     thread_args[i].server = servers[i];
     thread_args[i].begin = i * chunk_size + 1;
-    targs[i].end = (i == servers_num - 1) ? k : (i + 1) * chunk;
-    targs[i].mod = mod;
+    thread_args[i].end = (i == servers_num - 1) ? k : (i + 1) * chunk_size;
+    thread_args[i].mod = mod;
 
     pthread_create(&threads[i], NULL, ThreadOperation, (void *)&thread_args[i]);
   }
@@ -208,8 +211,6 @@ int main(int argc, char **argv) {
   }
 
   printf("Final answer: %llu\n", (unsigned long long)total_answer);
-
-  free(to);
 
   return 0;
 }
