@@ -159,7 +159,7 @@ int main(int argc, char **argv) {
       }
 
       pthread_t threads[work_threads];
-      struct FactorialArgs args[work_threads;
+      struct FactorialArgs args[work_threads];
       uint64_t chunk_size = total_numbers / work_threads;
 
       for (uint32_t i = 0; i < work_threads; i++) {
