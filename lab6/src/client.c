@@ -12,23 +12,12 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 
+#include "multmodulo.h"
+
 struct Server {
   char ip[255];
   int port;
 };
-
-uint64_t MultModulo(uint64_t a, uint64_t b, uint64_t mod) {
-  uint64_t result = 0;
-  a = a % mod;
-  while (b > 0) {
-    if (b % 2 == 1)
-      result = (result + a) % mod;
-    a = (a * 2) % mod;
-    b /= 2;
-  }
-
-  return result % mod;
-}
 
 bool ConvertStringToUI64(const char *str, uint64_t *val) {
   char *end = NULL;
@@ -68,11 +57,11 @@ int main(int argc, char **argv) {
     case 0: {
       switch (option_index) {
       case 0:
-        ConvertStringToUI64(optarg, &k);
+        if (!ConvertStringToUI64(optarg, &k)) return 1;
         // TODO: your code here
         break;
       case 1:
-        ConvertStringToUI64(optarg, &mod);
+        if (!ConvertStringToUI64(optarg, &mod)) return 1;
         // TODO: your code here
         break;
       case 2:
